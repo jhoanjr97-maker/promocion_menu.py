@@ -1,0 +1,85 @@
+"""
+Fase 5 - Evaluación Final POA
+Curso: Fundamentos de Programación (213022) - UNAD
+Autor: Jhoan Stiven Rodriguez Bobadilla
+Descripción: Aplica un 15% de descuento a productos de una categoría objetivo
+cuyo precio base supere un umbral definido, a partir de una matriz con
+[Nombre del producto, Categoría, Precio base].
+"""
+
+
+def calcular_precio_final(
+    precio_base: float,
+    categoria: str,
+    categoria_objetivo: str,
+    umbral_precio: float,
+    descuento: float = 0.15,
+) -> float:
+    """
+    Calcula el precio final de un producto:
+    - Aplica el descuento (por defecto 15%) si coincide con la categoría objetivo
+      (sin distinguir mayúsculas/minúsculas) y su precio base es mayor al umbral.
+    - De lo contrario, conserva el precio base.
+    """
+    if categoria.strip().lower() == categoria_objetivo.strip().lower() and precio_base > umbral_precio:
+        precio_final = precio_base * (1 - descuento)
+    else:
+        precio_final = precio_base
+    return round(precio_final, 2)
+
+
+def procesar_menu(
+    menu: list, categoria_objetivo: str, umbral_precio: float
+) -> list:
+    """Recorre la matriz del menú y calcula el precio final de cada producto."""
+    resultados = []
+    for producto in menu:
+        nombre = producto[0]
+        categoria = producto[1]
+        precio_base = float(producto[2])
+        precio_final = calcular_precio_final(
+            precio_base, categoria, categoria_objetivo, umbral_precio
+        )
+        aplico_promo = precio_final < precio_base
+        resultados.append((nombre, categoria, precio_base, precio_final, aplico_promo))
+    return resultados
+
+
+def mostrar_reporte(
+    resultados: list, categoria_objetivo: str, umbral_precio: float
+) -> None:
+    """Muestra en consola el listado con nombre, precio base y precio final."""
+    print("=" * 74)
+    print("REPORTE DE PROMOCIÓN - MENÚ DEL RESTAURANTE")
+    print(f"Criterios: Categoría = '{categoria_objetivo}' | Precio base > ${umbral_precio:,.2f} (15% DTO)")
+    print("=" * 74)
+    print(f"{'Producto':<24} {'Precio Base':<15} {'Precio Final':<15} {'Promo':<10}")
+    print("-" * 74)
+    for nombre, _, precio_base, precio_final, aplico_promo in resultados:
+        estado = "Sí (15%)" if aplico_promo else "No"
+        print(
+            f"{nombre:<24} ${precio_base:<14,.2f} ${precio_final:<14,.2f} {estado:<10}"
+        )
+    print("=" * 74)
+
+
+def main() -> None:
+    # Matriz con 6 productos de diferentes categorías: [Nombre, Categoría, Precio base]
+    menu_restaurante = [
+        ["Hamburguesa Doble", "Platos Fuertes", 28000],
+        ["Lomo a la Pimienta", "Platos Fuertes", 42000],
+        ["Limonada de Coco", "Bebidas", 12000],
+        ["Jugo Natural", "Bebidas", 9500],
+        ["Cheesecake de Maracuyá", "Postres", 16000],
+        ["Papas con Queso y Tocineta", "Entradas", 21000],
+    ]
+
+    categoria_objetivo = "Platos Fuertes"
+    umbral_precio = 30000.0
+
+    resultados = procesar_menu(menu_restaurante, categoria_objetivo, umbral_precio)
+    mostrar_reporte(resultados, categoria_objetivo, umbral_precio)
+
+
+if __name__ == "__main__":
+    main()
